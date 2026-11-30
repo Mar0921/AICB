@@ -5,6 +5,7 @@ import Guia from './components/Guia.jsx';
 import GUIAS from './lib/guias.js';
 import Inicio from './pages/Inicio.jsx';
 import InicioSesion from './pages/InicioSesion.jsx';
+import Registro from './pages/Registro.jsx';
 import MisTrayectorias from './pages/MisTrayectorias.jsx';
 import Contextualizacion from './pages/Contextualizacion.jsx';
 import CentroDiseno from './pages/CentroDiseno.jsx';
@@ -31,6 +32,7 @@ import Politica from './pages/Politica.jsx';
 const RUTAS = {
   '/': Inicio,
   '/iniciar-sesion': InicioSesion,
+  '/registro': Registro,
   '/mis-trayectorias': MisTrayectorias,
   '/centro-diseno': CentroDiseno,
   '/asistentes/diseno-curricular': AsistenteDisenoCurricular,

@@ -1,7 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { PageLogic, usePageLogic } from '../lib/pageLogic.js';
 import { sx } from '../lib/sx.js';
 import Sidebar from '../components/Sidebar.jsx';
+import { usuarioNombre, usuarioEmail, usuarioIniciales } from '../lib/usuario.js';
+import { obtenerPerfilUsuario, guardarPerfilUsuario } from '../lib/api.js';
 import './Perfil.css';
 
 // Lógica y datos de la página (estado local, sin servidor).
@@ -9,14 +11,14 @@ class Logic extends PageLogic {
 constructor(props) {
 super(props);
 this.base = {
-nombre: 'Juan Martínez',
+nombre: usuarioNombre(),
 telefono: '+57 300 123 4567',
 extension: '1024',
 unidad: 'Software, Datos y Experiencias Digitales Interactivas',
 especialidad: 'Inteligencia artificial',
 bio: 'Docente de la Facultad de Ingeniería, con experiencia en diseño de experiencias interactivas e inteligencia artificial aplicada a la educación.'
 };
-this.state = Object.assign({}, this.base, { guardado: false });
+this.state = Object.assign({}, this.base, { guardado: false, cargando: true });
 }
 renderVals() {
 var self = this;
@@ -25,35 +27,88 @@ var claves = ['nombre', 'telefono', 'extension', 'unidad', 'especialidad', 'bio'
 var cambios = claves.some(function (k) { return s[k] !== self.base[k]; });
 var set = function (k) { return function (e) { var o = { guardado: false }; o[k] = e.target.value; self.setState(o); }; };
 var partes = s.nombre.trim().split(/\s+/);
-return {
-nombre: s.nombre,
-nombreCorto: partes.length > 1 ? partes[0] + ' ' + partes[1] : s.nombre,
-setNombre: set('nombre'),
-telefono: s.telefono, setTelefono: set('telefono'),
-extension: s.extension, setExtension: set('extension'),
-unidad: s.unidad, setUnidad: set('unidad'),
-especialidad: s.especialidad, setEspecialidad: set('especialidad'),
-bio: s.bio, setBio: set('bio'), lenBio: s.bio.length,
-sinCambios: !cambios,
-pendiente: cambios,
-guardado: s.guardado,
-guardar: function (e) {
-e.preventDefault();
-claves.forEach(function (k) { self.base[k] = self.state[k]; });
-self.setState({ guardado: true });
-},
-descartar: function () { self.setState(Object.assign({}, self.base, { guardado: false })); },
-botonEstilo: 'display: inline-flex; align-items: center; gap: 8px; min-height: 50px; padding: 0 22px; border-radius: 12px; border: 0; font-family: inherit; font-size: 16px; font-weight: 700; ' + (cambios ? 'background: #FF051E; color: #FFFFFF; cursor: pointer' : 'background: #F1E4D3; color: #A1434F; cursor: not-allowed')
-};
+  return {
+    nombre: s.nombre,
+    iniciales: usuarioIniciales(),
+    email: usuarioEmail(),
+    nombreCorto: partes.length > 1 ? partes[0] + ' ' + partes[1] : s.nombre,
+    setNombre: set('nombre'),
+    telefono: s.telefono, setTelefono: set('telefono'),
+    extension: s.extension, setExtension: set('extension'),
+    unidad: s.unidad, setUnidad: set('unidad'),
+    especialidad: s.especialidad, setEspecialidad: set('especialidad'),
+    bio: s.bio, setBio: set('bio'), lenBio: s.bio.length,
+    sinCambios: !cambios,
+    pendiente: cambios,
+    guardado: s.guardado,
+    cargando: s.cargando,
+    cargar: function () {
+      obtenerPerfilUsuario().then(function (p) {
+        if (p) {
+          self.base = {
+            nombre: p.nombre || self.base.nombre,
+            telefono: p.telefono || '',
+            extension: p.extension || '',
+            unidad: p.dependencia || self.base.unidad,
+            especialidad: p.especialidad || '',
+            bio: p.bio || ''
+          };
+          self.setState(Object.assign({}, self.base, { guardado: false }));
+        } else {
+          self.setState({ guardado: false });
+        }
+      }).catch(function () { /* sin perfil en la base: se conservan los valores por defecto */ })
+        .finally(function () { self.setState({ cargando: false }); });
+    },
+    guardar: function (e) {
+      e.preventDefault();
+      guardarPerfilUsuario({
+        nombre: self.state.nombre,
+        telefono: self.state.telefono,
+        extension: self.state.extension,
+        dependencia: self.state.unidad,
+        especialidad: self.state.especialidad,
+        bio: self.state.bio
+      }).then(function () {
+        claves.forEach(function (k) { self.base[k] = self.state[k]; });
+        self.setState({ guardado: true });
+      }).catch(function () {
+        self.setState({ guardado: false });
+      });
+    },
+    descartar: function () { self.setState(Object.assign({}, self.base, { guardado: false })); },
+    botonEstilo: 'display: inline-flex; align-items: center; gap: 8px; min-height: 50px; padding: 0 22px; border-radius: 12px; border: 0; font-family: inherit; font-size: 16px; font-weight: 700; ' + (cambios ? 'background: #FF051E; color: #FFFFFF; cursor: pointer' : 'background: #F1E4D3; color: #A1434F; cursor: not-allowed')
+  };
 }
 
 }
 
 export default function Perfil(props) {
   const v = usePageLogic(Logic, props);
+  const cargado = useRef(false);
   useEffect(() => {
     document.title = "Mi perfil · AI Class Builder UAO";
   }, []);
+  useEffect(() => {
+    if (cargado.current) return;
+    cargado.current = true;
+    v.cargar();
+  }, []);
+
+  if (v.cargando) {
+    return (
+      <div className="pg-perfil">
+        <div style={sx("min-height: 100vh; display: flex; flex-wrap: wrap; background: #FBF5EC; color: #8A1428; font-family: 'DM Sans', sans-serif")}>
+          <Sidebar active="perfil" />
+          <main style={sx("flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 40px clamp(16px, 4vw, 48px); display: flex; align-items: center; justify-content: center")}>
+            <p style={sx("margin: 0; font-size: 16px; font-weight: 600")}>
+              Cargando tu perfil…
+            </p>
+          </main>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="pg-perfil">
@@ -91,7 +146,7 @@ export default function Perfil(props) {
                 <div style={sx("position: relative; flex: none")}>
                   {" "}
                   <span aria-hidden="true" style={sx("width: 88px; height: 88px; border-radius: 50%; background: #FF051E; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 800")}>
-                    JM
+                    {v.iniciales}
                   </span>
                   {" "}
                   <button type="button" aria-label="Cambiar foto de perfil" title="Cambiar foto" style={sx("position: absolute; right: -6px; bottom: -4px; width: 40px; height: 40px; border-radius: 50%; border: 2px solid #FFFFFF; background: #8A1428; color: #FBF5EC; display: inline-flex; align-items: center; justify-content: center; cursor: pointer")}>
@@ -110,7 +165,7 @@ export default function Perfil(props) {
                   </h2>
                   {" "}
                   <span style={sx("font-size: 15px")}>
-                    juan.martinez@uao.edu.co
+                    {v.email}
                   </span>
                   {" "}
                   <span style={sx("display: flex; flex-wrap: wrap; gap: 8px; padding-top: 2px")}>
@@ -149,7 +204,7 @@ export default function Perfil(props) {
                   </span>
                   {" "}
                   <div aria-labelledby="l-correo" style={sx("display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 0 14px; box-sizing: border-box; border-radius: 12px; background: #FBF5EC; border: 1.5px solid #F1E4D3; font-size: 15px")}>
-                    juan.martinez@uao.edu.co
+                    {v.email}
                     <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#AC0B32" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <rect x="5" y="11" width="14" height="9" rx="2"></rect>
                       <path d="M8 11V8a4 4 0 0 1 8 0v3"></path>

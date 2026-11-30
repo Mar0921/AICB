@@ -47,7 +47,7 @@ const GUIAS = {
   "trayectorias-ceedi": [
     {
       "sel": null,
-      "titulo": "Te damos la bienvenida, Laura",
+      "titulo": "Te damos la bienvenida, {nombre}",
       "texto": "Como colaboradora del CEEDi ves todas las trayectorias del cuerpo docente, y también puedes crear, editar y borrar trayectorias. Te mostramos cómo."
     },
     {

@@ -83,6 +83,15 @@ export default function Inicio(props) {
                 {" "}Iniciar sesión
               </a>
               {" "}
+              <a href="#/registro" style={sx("display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 26px; border-radius: 12px; background: #8A1428; color: #FFFFFF; font-size: 17px; font-weight: 700; text-decoration: none")}>
+                {" "}
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 5v14"></path>
+                  <path d="M5 12h14"></path>
+                </svg>
+                {" "}Crear cuenta
+              </a>
+              {" "}
               <a href="#como-funciona" style={sx("display: inline-flex; align-items: center; min-height: 52px; padding: 0 26px; border-radius: 12px; border: 1.5px solid #8A1428; color: #8A1428; font-size: 17px; font-weight: 600; text-decoration: none")}>
                 Conoce cómo funciona
               </a>

@@ -1,13 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNav } from './NavContext.js';
 import { cerrarSesion } from '../lib/auth.js';
+import { usuarioNombre, usuarioRol, usuarioIniciales } from '../lib/usuario.js';
 import './Sidebar.css';
-
-// Datos de la persona según su rol (versión de demostración, sin servidor).
-const CUENTAS = {
-  docente: { iniciales: 'JM', nombre: 'Juan Martínez', rol: 'Docente UAO', perfil: '#/perfil' },
-  ceedi: { iniciales: 'LG', nombre: 'Laura Gómez', rol: 'Colaboradora CEEDi', perfil: '#/ceedi/perfil' },
-};
 
 const ENLACES = [
   {
@@ -122,7 +117,12 @@ function MenuCuenta({ activo, cuenta }) {
  */
 export default function Sidebar({ active }) {
   const { plegado, setPlegado, rol, abrirGuia, hayGuia } = useNav();
-  const cuenta = CUENTAS[rol] || CUENTAS.docente;
+  const cuenta = {
+    iniciales: usuarioIniciales(),
+    nombre: usuarioNombre(),
+    rol: usuarioRol(),
+    perfil: rol === 'ceedi' ? '#/ceedi/perfil' : '#/perfil',
+  };
   const enlaces = ENLACES.map((e) =>
     e.id === 'trayectorias' && rol === 'ceedi' ? { ...e, texto: 'Trayectorias', href: '#/ceedi/trayectorias' } : e
   );

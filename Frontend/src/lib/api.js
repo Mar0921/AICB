@@ -9,6 +9,7 @@
  */
 import { navigate } from './router.js';
 import { borrarSesion, guardarRol, obtenerToken } from './auth.js';
+import { guardarUsuario } from './usuario.js';
 
 const ENV = import.meta.env ?? {};
 const BASE = String(ENV.VITE_API_URL || '').replace(/\/$/, '');
@@ -90,6 +91,46 @@ export async function obtenerPerfil() {
   return (await peticion('/me')).data;
 }
 
+/** GET /profile → perfil editable guardado en public.usuarios. */
+export async function obtenerPerfilUsuario() {
+  return (await peticion('/profile')).data;
+}
+
+/** PUT /profile → guarda nombre y datos de contacto en public.usuarios. */
+export async function guardarPerfilUsuario(datos) {
+  return (await peticion('/profile', { metodo: 'PUT', cuerpo: datos })).data;
+}
+
+/** POST /register → crea la cuenta (correo+contraseña) con rol y fila en public.usuarios. No requiere token. */
+export async function registrarUsuario(datos) {
+  let res;
+  try {
+    res = await fetch(`${API}/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(datos),
+    });
+  } catch {
+    throw new ApiError(0, 'NETWORK', 'No se pudo conectar con el servidor.');
+  }
+  const json = await res.json().catch(() => null);
+  if (!res.ok) {
+    const e = (json && json.error) || {};
+    throw new ApiError(res.status, e.code || `HTTP_${res.status}`, e.message || 'No se pudo crear la cuenta.');
+  }
+  return json.data;
+}
+
+/** PATCH /register → fija el rol del usuario que entró con Google (requiere sesión). */
+export async function fijarRolRegistro(rol) {
+  return (await peticion('/register', { metodo: 'PATCH', cuerpo: { rol } })).data;
+}
+
+/** DELETE /register → elimina la cuenta de un usuario Google no registrado. */
+export async function eliminarCuentaNoRegistrada() {
+  return (await peticion('/register', { metodo: 'DELETE' })).data;
+}
+
 /**
  * La interfaz solo distingue 'docente' y 'ceedi'.
  * Los roles ceedi y tecnico ven las pantallas de CEEDi (son los que pueden consultar la analítica).
@@ -98,12 +139,13 @@ export function rolDeInterfaz(rolBackend) {
   return rolBackend === 'ceedi' || rolBackend === 'tecnico' ? 'ceedi' : 'docente';
 }
 
-/** Consulta el rol al backend, lo guarda para la interfaz y lo devuelve ('docente' | 'ceedi'). */
+/** Consulta el rol al backend, lo guarda para la interfaz y devuelve el perfil completo. */
 export async function sincronizarRol() {
-  const perfil = await obtenerPerfil();
-  const rol = rolDeInterfaz(perfil && perfil.role);
+  const perfil = (await obtenerPerfil()) || {};
+  const rol = rolDeInterfaz(perfil.role);
   guardarRol(rol);
-  return rol;
+  guardarUsuario({ nombre: perfil.name, email: perfil.email });
+  return perfil;
 }
 
 /** GET /agents → catálogo público de asistentes (sin instrucciones internas). */

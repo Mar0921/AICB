@@ -8,6 +8,8 @@ const ROLES: Role[] = ['docente', 'ceedi', 'tecnico', 'custodio'];
 export interface AuthedUser {
   id: string;
   role: Role;
+  name: string;
+  email: string;
 }
 
 /**
@@ -32,5 +34,8 @@ export async function requireUser(
   if (allowed && !allowed.includes(role)) {
     return fail(403, 'FORBIDDEN', 'No tienes permiso para esta acción');
   }
-  return { id: data.user.id, role };
+  const meta = (data.user.user_metadata ?? {}) as Record<string, unknown>;
+  const name = String(meta.full_name || meta.name || data.user.email || '').trim();
+  const email = String(data.user.email || '').trim();
+  return { id: data.user.id, role, name, email };
 }

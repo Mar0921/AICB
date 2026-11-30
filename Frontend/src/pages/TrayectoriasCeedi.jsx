@@ -2,6 +2,7 @@ import { Fragment, useEffect } from 'react';
 import { PageLogic, usePageLogic } from '../lib/pageLogic.js';
 import { sx } from '../lib/sx.js';
 import Sidebar from '../components/Sidebar.jsx';
+import { usuarioNombre } from '../lib/usuario.js';
 import './TrayectoriasCeedi.css';
 
 // Lógica y datos de la página (estado local, sin servidor).
@@ -12,9 +13,10 @@ this.state = { filtro: 'todas', q: '', programa: '', borrar: null, borradas: [],
 }
 renderVals() {
 var self = this;
+var yo = usuarioNombre();
 var data = [
 { programa: 'Ingeniería Multimedia', asignatura: 'Diseño Web', docente: 'Juan Martínez', estado: 'En progreso', avance: 60, editada: '28/09/2026' },
-{ programa: 'Formación general', asignatura: 'Pensamiento Crítico', docente: 'Laura Gómez', estado: 'Pendiente', avance: 15, editada: '27/09/2026' },
+{ programa: 'Formación general', asignatura: 'Pensamiento Crítico', docente: yo, estado: 'Pendiente', avance: 15, editada: '27/09/2026' },
 { programa: 'Ingeniería Industrial', asignatura: 'Gestión de Proyectos', docente: 'Carolina Herrera', estado: 'Pendiente', avance: 20, editada: '25/09/2026' },
 { programa: 'Administración de Empresas', asignatura: 'Economía', docente: 'Carlos Rengifo', estado: 'Completada', avance: 100, editada: '25/09/2026' },
 { programa: 'Diseño de la Comunicación Gráfica', asignatura: 'Taller de Creatividad', docente: 'Juan Martínez', estado: 'En progreso', avance: 35, editada: '22/09/2026' },
@@ -50,7 +52,7 @@ var pag = this.paginador(rows.length, this.state.pagina, 6, 'pagina', { normal: 
 rows = rows.slice(pag.inicio, pag.inicio + 6).map(function (r, i) {
 var partes = r.docente.split(' ');
 var ini = (partes[0].charAt(0) + partes[partes.length - 1].charAt(0)).toUpperCase();
-return Object.assign({}, r, { esPropia: r.docente === 'Laura Gómez', chatActivo: r.docente !== 'Laura Gómez', rol: r.docente === 'Laura Gómez' ? 'Tú' : 'Docente UAO', pedirBorrar: function () { self.setState({ borrar: r.asignatura }); }, iniciales: ini, guiaAcciones: i === 0 ? 'acciones' : '', pillStyle: base + pill[r.estado][0], dotStyle: dot + pill[r.estado][1], barra: 'width: ' + r.avance + '%; height: 100%; border-radius: 999px; background: ' + (r.avance === 100 ? '#8A1428' : '#FF051E') });
+return Object.assign({}, r, { esPropia: r.docente === yo, chatActivo: r.docente !== yo, rol: r.docente === yo ? 'Tú' : 'Docente UAO', pedirBorrar: function () { self.setState({ borrar: r.asignatura }); }, iniciales: ini, guiaAcciones: i === 0 ? 'acciones' : '', pillStyle: base + pill[r.estado][0], dotStyle: dot + pill[r.estado][1], barra: 'width: ' + r.avance + '%; height: 100%; border-radius: 999px; background: ' + (r.avance === 100 ? '#8A1428' : '#FF051E') });
 });
 var chipDefs = [
 { id: 'todas', label: 'Todas' },
@@ -191,7 +193,7 @@ export default function TrayectoriasCeedi(props) {
             <div style={sx("display: flex; flex-direction: column; gap: 6px")}>
               {" "}
               <span style={sx("font-size: 15px; font-weight: 700; color: #FF051E")}>
-                Hola, Laura
+                Hola, {usuarioNombre().split(' ')[0]}
               </span>
               {" "}
               <h1 style={sx("margin: 0; font-size: 40px; line-height: 1.1; font-weight: 800; letter-spacing: -1px")}>

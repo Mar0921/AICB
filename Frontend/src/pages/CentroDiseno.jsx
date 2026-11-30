@@ -2,6 +2,7 @@ import { Fragment, useEffect } from 'react';
 import { PageLogic, usePageLogic } from '../lib/pageLogic.js';
 import { sx } from '../lib/sx.js';
 import Sidebar from '../components/Sidebar.jsx';
+import { usuarioNombre, usuarioRol, usuarioIniciales } from '../lib/usuario.js';
 import './CentroDiseno.css';
 
 // Lógica y datos de la página (estado local, sin servidor).
@@ -51,9 +52,9 @@ return {
 usrTrayHref: ceedi ? '#/ceedi/trayectorias' : '#/mis-trayectorias',
 usrTrayTexto: ceedi ? 'Trayectorias' : 'Mis trayectorias',
 usrPerfilHref: ceedi ? '#/ceedi/perfil' : '#/perfil',
-usrNombre: ceedi ? 'Laura Gómez' : 'Juan Martínez',
-usrRol: ceedi ? 'Colaboradora CEEDi' : 'Docente UAO',
-usrIni: ceedi ? 'LG' : 'JM'
+usrNombre: usuarioNombre(),
+  usrRol: usuarioRol(),
+  usrIni: usuarioIniciales()
 };
 }
 // rol:fin

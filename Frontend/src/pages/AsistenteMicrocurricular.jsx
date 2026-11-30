@@ -4,6 +4,7 @@ import { sx } from '../lib/sx.js';
 import { ejecutarAsistente } from '../lib/api.js';
 import MensajeIA from '../components/MensajeIA.jsx';
 import Sidebar from '../components/Sidebar.jsx';
+import { usuarioNombre, usuarioRol, usuarioIniciales } from '../lib/usuario.js';
 import './AsistenteMicrocurricular.css';
 
 // Id del asistente en el backend (POST /api/v1/agents/:id/run).
@@ -96,9 +97,9 @@ return {
 usrTrayHref: ceedi ? '#/ceedi/trayectorias' : '#/mis-trayectorias',
 usrTrayTexto: ceedi ? 'Trayectorias' : 'Mis trayectorias',
 usrPerfilHref: ceedi ? '#/ceedi/perfil' : '#/perfil',
-usrNombre: ceedi ? 'Laura Gómez' : 'Juan Martínez',
-usrRol: ceedi ? 'Colaboradora CEEDi' : 'Docente UAO',
-usrIni: ceedi ? 'LG' : 'JM'
+usrNombre: usuarioNombre(),
+  usrRol: usuarioRol(),
+  usrIni: usuarioIniciales()
 };
 }
 // rol:fin

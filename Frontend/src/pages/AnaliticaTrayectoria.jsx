@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { PageLogic, usePageLogic } from '../lib/pageLogic.js';
 import { sx } from '../lib/sx.js';
 import Sidebar from '../components/Sidebar.jsx';
+import { usuarioNombre, usuarioRol, usuarioIniciales } from '../lib/usuario.js';
 import './AnaliticaTrayectoria.css';
 
 // Lógica y datos de la página (estado local, sin servidor).
@@ -18,9 +19,9 @@ return {
 usrTrayHref: ceedi ? '#/ceedi/trayectorias' : '#/mis-trayectorias',
 usrTrayTexto: ceedi ? 'Trayectorias' : 'Mis trayectorias',
 usrPerfilHref: ceedi ? '#/ceedi/perfil' : '#/perfil',
-usrNombre: ceedi ? 'Laura Gómez' : 'Juan Martínez',
-usrRol: ceedi ? 'Colaboradora CEEDi' : 'Docente UAO',
-usrIni: ceedi ? 'LG' : 'JM'
+usrNombre: usuarioNombre(),
+  usrRol: usuarioRol(),
+  usrIni: usuarioIniciales()
 };
 }
 // rol:fin
@@ -857,7 +858,7 @@ export default function AnaliticaTrayectoria(props) {
               <div style={sx("display: flex; align-items: center; gap: 12px")}>
                 {" "}
                 <span aria-hidden="true" style={sx("flex: none; width: 40px; height: 40px; border-radius: 50%; background: #FBF5EC; border: 1.5px solid #FF836C; color: #8A1428; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800")}>
-                  LG
+                  {v.usrIni}
                 </span>
                 {" "}
                 <span style={sx("display: flex; flex-direction: column")}>
@@ -865,7 +866,7 @@ export default function AnaliticaTrayectoria(props) {
                     Responsable del acompañamiento
                   </span>
                   <strong style={sx("font-size: 15px")}>
-                    Laura Gómez · CEEDi
+                    {v.usrNombre} · CEEDi
                   </strong>
                 </span>
                 {" "}

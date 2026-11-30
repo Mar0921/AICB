@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import { PageLogic, usePageLogic } from '../lib/pageLogic.js';
 import { sx } from '../lib/sx.js';
-import { iniciarSesion, iniciarConGoogle, reiniciarGuias, borrarSesion, AuthError } from '../lib/auth.js';
-import { sincronizarRol, ApiError } from '../lib/api.js';
+import { iniciarSesion, iniciarConGoogle, reiniciarGuias, borrarSesion, limpiarRolPendiente, AuthError } from '../lib/auth.js';
+import { sincronizarRol, rolDeInterfaz, ApiError } from '../lib/api.js';
 import './InicioSesion.css';
 
 // Lógica y datos de la página (estado local, sin servidor).
@@ -56,10 +56,10 @@ self.setState({ cargando: true, errorServidor: '' });
 try {
 // 1) Supabase valida las credenciales y entrega el token; 2) el backend confirma el rol.
 await iniciarSesion(cc, self.state.clave);
-var rol = await sincronizarRol();
+var perfil = await sincronizarRol();
 reiniciarGuias();
 self.setState({ cargando: false, clave: '' });
-window.location.href = rol === 'ceedi' ? '#/ceedi/trayectorias' : '#/mis-trayectorias';
+window.location.href = rolDeInterfaz(perfil.role) === 'ceedi' ? '#/ceedi/trayectorias' : '#/mis-trayectorias';
 } catch (err) {
 borrarSesion();
 var msg = (err instanceof AuthError || err instanceof ApiError) ? err.message : 'No fue posible iniciar sesión. Inténtalo de nuevo.';
@@ -74,6 +74,8 @@ export default function InicioSesion(props) {
   const v = usePageLogic(Logic, props);
   useEffect(() => {
     document.title = "Inicio de sesión · AI Class Builder UAO";
+    // Un intento de registro con Google abandonado no debe afectar un login posterior.
+    limpiarRolPendiente();
   }, []);
 
   return (

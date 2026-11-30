@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { usuarioNombre } from '../lib/usuario.js';
 import './Guia.css';
 
 const MARGEN = 16;
@@ -214,7 +215,7 @@ export default function Guia({ id, pasos, peticion }) {
           </button>
         </div>
         <h2 id="guia-titulo" className="guia-titulo">
-          {p.titulo}
+          {String(p.titulo || '').replace('{nombre}', usuarioNombre().split(' ')[0])}
         </h2>
         <p id="guia-texto" className="guia-texto">
           {p.texto}

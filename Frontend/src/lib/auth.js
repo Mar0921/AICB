@@ -91,6 +91,45 @@ export function reiniciarGuias() {
   }
 }
 
+/* ---------- rol pendiente de registro (para el flujo con Google) ---------- */
+const CLAVE_ROL_PENDIENTE = 'aicb-registro-rol';
+const VIGENCIA_PENDIENTE_MS = 10 * 60 * 1000; // 10 minutos
+
+export function guardarRolPendiente(rol) {
+  try {
+    window.localStorage.setItem(CLAVE_ROL_PENDIENTE, JSON.stringify({ rol: rol, ts: Date.now() }));
+  } catch {
+    /* sin almacenamiento */
+  }
+}
+
+export function leerRolPendiente() {
+  try {
+    const crudo = window.localStorage.getItem(CLAVE_ROL_PENDIENTE);
+    if (!crudo) return '';
+    const o = JSON.parse(crudo);
+    if (!o || !o.rol) {
+      window.localStorage.removeItem(CLAVE_ROL_PENDIENTE);
+      return '';
+    }
+    if (Date.now() - (o.ts || 0) > VIGENCIA_PENDIENTE_MS) {
+      window.localStorage.removeItem(CLAVE_ROL_PENDIENTE);
+      return '';
+    }
+    return String(o.rol);
+  } catch {
+    return '';
+  }
+}
+
+export function limpiarRolPendiente() {
+  try {
+    window.localStorage.removeItem(CLAVE_ROL_PENDIENTE);
+  } catch {
+    /* sin almacenamiento */
+  }
+}
+
 /* ---------- llamadas a Supabase Auth ---------- */
 
 async function pedirAuth(ruta, cuerpo, { bearer } = {}) {
