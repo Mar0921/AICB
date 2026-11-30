@@ -1,0 +1,22 @@
+# Dependencias
+node_modules/
+
+# Builds
+.next/
+dist/
+*.tsbuildinfo
+
+# Entorno (secretos)
+.env
+.env.local
+.env.*.local
+Frontend/.env
+backend/.env
+
+# Logs
+*.log
+npm-debug.log*
+
+# Sistema
+.DS_Store
+Thumbs.db
