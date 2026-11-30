@@ -1,0 +1,89 @@
+/* Menú principal (barra lateral vino) */
+.menu-principal {
+  flex: 1 1 248px;
+  max-width: 100%;
+  box-sizing: border-box;
+  background: #8A1428;
+  color: #FBF5EC;
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+aside.menu-principal .menu-marca { display: flex; align-items: center; gap: 12px; text-decoration: none; padding: 0 8px; color: #FBF5EC; }
+aside.menu-principal .menu-marca-uao { font-size: 36px; font-weight: 800; letter-spacing: -1.5px; line-height: 1; color: #FBF5EC; }
+aside.menu-principal .menu-marca-linea { width: 1.5px; height: 30px; background: #FBF5EC; }
+aside.menu-principal .menu-marca-nombre { font-size: 14px; font-weight: 600; line-height: 1.15; color: #FBF5EC; }
+aside.menu-principal .menu-nav { display: flex; flex-direction: column; gap: 4px; flex-grow: 1; }
+aside.menu-principal .menu-enlace { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; border-radius: 12px; color: #FBF5EC; font-size: 15px; font-weight: 500; text-decoration: none; }
+aside.menu-principal .menu-enlace:hover { color: #FBF5EC; background: rgba(251, 245, 236, 0.12); }
+aside.menu-principal .menu-enlace.activo { background: #FBF5EC; color: #8A1428; font-weight: 700; }
+
+/* Botón Ayuda */
+aside.menu-principal .nav-ayuda { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; margin-bottom: -24px; padding: 0 14px; box-sizing: border-box; border: 0; border-radius: 12px; background: transparent; color: #FBF5EC; font-family: inherit; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; }
+aside.menu-principal .nav-ayuda svg { flex: none; }
+aside.menu-principal .nav-ayuda:hover { background: rgba(251, 245, 236, 0.12); }
+aside.menu-principal .nav-ayuda:focus-visible { outline: 2px solid #FBF5EC; outline-offset: 2px; }
+
+/* Menú de cuenta */
+aside.menu-principal .usuario { position: relative; width: 100%; }
+aside.menu-principal .usuario-btn { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 12px; box-sizing: border-box; border-radius: 14px; border: 1px solid rgba(251, 245, 236, 0.3); background: transparent; color: #FBF5EC; font-family: inherit; text-align: left; cursor: pointer; }
+aside.menu-principal .usuario-btn:hover { background: rgba(251, 245, 236, 0.08); }
+aside.menu-principal .usuario-btn:focus-visible { outline: 2px solid #FBF5EC; outline-offset: 2px; }
+aside.menu-principal .usuario-btn.activo { background: #FBF5EC; color: #8A1428; border-color: #FBF5EC; }
+aside.menu-principal .usuario-av { flex: none; width: 40px; height: 40px; border-radius: 50%; background: #FF836C; color: #8A1428; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; }
+aside.menu-principal .usuario-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+aside.menu-principal .usuario-nom { font-size: 15px; font-weight: 700; }
+aside.menu-principal .usuario-rol { font-size: 13px; }
+aside.menu-principal .usuario-flecha { flex: none; display: inline-flex; transition: transform 0.2s ease; }
+aside.menu-principal .usuario.abierto .usuario-flecha { transform: rotate(180deg); }
+aside.menu-principal .usuario-pop { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); z-index: 30; display: flex; flex-direction: column; padding: 6px; border-radius: 12px; background: #FFFFFF; border: 1px solid #F1E4D3; box-shadow: 0 12px 30px rgba(138, 20, 40, 0.18); }
+aside.menu-principal .usuario-pop a { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; font-size: 15px; font-weight: 600; color: #8A1428; text-decoration: none; }
+aside.menu-principal .usuario-pop a:hover { background: #FBF5EC; color: #8A1428; }
+aside.menu-principal .usuario-pop a.salir, aside.menu-principal .usuario-pop a.salir:hover { color: #AC0B32; }
+aside.menu-principal .usuario-pop a:focus-visible { outline: 2px solid #FF051E; outline-offset: -2px; }
+aside.menu-principal .usuario-pop hr { margin: 4px 6px; border: 0; border-top: 1px solid #F1E4D3; }
+
+/* Menú plegable */
+.nav-pleg { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); opacity: 0; }
+aside.menu-principal .nav-pleg-btn { display: none; }
+
+@media (min-width: 900px) {
+  aside.menu-principal .nav-pleg-btn { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 14px; border-radius: 12px; color: #FBF5EC; font-size: 14px; font-weight: 600; cursor: pointer; user-select: none; }
+  aside.menu-principal .nav-pleg-btn:hover { background: rgba(251, 245, 236, 0.12); }
+  aside.menu-principal .nav-pleg-btn svg { flex: none; }
+  aside.menu-principal .nav-pleg-btn .pleg-flecha { transform-box: fill-box; transform-origin: center; transition: transform 0.25s ease; }
+  .nav-pleg:focus-visible ~ .menu-principal .nav-pleg-btn { outline: 2px solid #FBF5EC; outline-offset: 2px; }
+
+  /* Fijo a la altura de la pantalla: el contenido de la derecha es el que se desplaza. */
+  .menu-principal {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    align-self: flex-start;
+    overflow-y: auto;
+    overflow-x: hidden;
+    transition: flex-basis 0.25s ease, max-width 0.25s ease;
+  }
+
+  .nav-pleg:checked ~ .menu-principal { flex: 0 0 84px; max-width: 84px; padding-left: 12px; padding-right: 12px; align-items: center; }
+  .nav-pleg:checked ~ aside.menu-principal .menu-marca { padding: 0; justify-content: center; }
+  .nav-pleg:checked ~ aside.menu-principal .menu-marca-linea,
+  .nav-pleg:checked ~ aside.menu-principal .menu-marca-nombre { display: none; }
+  .nav-pleg:checked ~ aside.menu-principal .menu-marca-uao { font-size: 28px; }
+  .nav-pleg:checked ~ aside.menu-principal .menu-nav { align-self: stretch; }
+  .nav-pleg:checked ~ aside.menu-principal .menu-enlace { font-size: 0; gap: 0; justify-content: center; padding: 0; }
+  .nav-pleg:checked ~ .menu-principal .nav-pleg-btn { width: 44px; padding: 0; justify-content: center; font-size: 0; gap: 0; }
+  .nav-pleg:checked ~ aside.menu-principal .nav-pleg-btn .pleg-flecha { transform: rotate(180deg); }
+  .nav-pleg:checked ~ aside.menu-principal .nav-ayuda { width: 44px; padding: 0; justify-content: center; font-size: 0; gap: 0; }
+  .nav-pleg:checked ~ aside.menu-principal .usuario { width: auto; }
+  .nav-pleg:checked ~ aside.menu-principal .usuario-btn { min-height: 0; padding: 0; border: 0; justify-content: center; background: transparent; }
+  .nav-pleg:checked ~ aside.menu-principal .usuario-btn.activo .usuario-av { box-shadow: 0 0 0 3px #FBF5EC; }
+  .nav-pleg:checked ~ aside.menu-principal .usuario-txt,
+  .nav-pleg:checked ~ aside.menu-principal .usuario-flecha { display: none; }
+  .nav-pleg:checked ~ aside.menu-principal .usuario-pop { position: fixed; left: 92px; right: auto; bottom: 16px; width: 220px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-principal, aside.menu-principal .nav-pleg-btn .pleg-flecha { transition: none; }
+}

@@ -1,0 +1,151 @@
+/**
+ * Cliente del backend AICB (Next.js, /api/v1/...).
+ *
+ * - En desarrollo deja VITE_API_URL vacío: Vite reenvía /api a VITE_DEV_API_TARGET (ver vite.config.js).
+ * - En producción, si el backend está en otro dominio, define VITE_API_URL y agrega el dominio
+ *   del frontend a ALLOWED_ORIGIN del backend (CORS).
+ *
+ * El backend responde { data, meta } si todo sale bien y { error: { code, message, request_id } } si no.
+ */
+import { navigate } from './router.js';
+import { borrarSesion, guardarRol, obtenerToken } from './auth.js';
+
+const ENV = import.meta.env ?? {};
+const BASE = String(ENV.VITE_API_URL || '').replace(/\/$/, '');
+const API = `${BASE}/api/v1`;
+
+export class ApiError extends Error {
+  constructor(status, code, message, requestId) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.code = code;
+    this.requestId = requestId || null;
+  }
+}
+
+async function peticion(ruta, { metodo = 'GET', cuerpo, consulta, timeoutMs = 90000 } = {}) {
+  const token = await obtenerToken();
+  if (!token) {
+    sesionExpirada();
+    throw new ApiError(401, 'UNAUTHENTICATED', 'Tu sesión venció. Inicia sesión de nuevo.');
+  }
+
+  let url = `${API}${ruta}`;
+  if (consulta) {
+    const qs = new URLSearchParams();
+    Object.entries(consulta).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== '') qs.set(k, String(v));
+    });
+    const texto = qs.toString();
+    if (texto) url += `?${texto}`;
+  }
+
+  const control = new AbortController();
+  const temporizador = setTimeout(() => control.abort(), timeoutMs);
+  let res;
+  try {
+    res = await fetch(url, {
+      method: metodo,
+      headers: {
+        Authorization: `Bearer ${token}`,
+        ...(cuerpo !== undefined ? { 'Content-Type': 'application/json' } : {}),
+      },
+      body: cuerpo !== undefined ? JSON.stringify(cuerpo) : undefined,
+      signal: control.signal,
+    });
+  } catch (e) {
+    if (e && e.name === 'AbortError') {
+      throw new ApiError(0, 'TIMEOUT', 'El servidor tardó demasiado en responder. Inténtalo de nuevo.');
+    }
+    throw new ApiError(0, 'NETWORK', 'No se pudo conectar con el servidor. Verifica que el backend esté en ejecución.');
+  } finally {
+    clearTimeout(temporizador);
+  }
+
+  let json = null;
+  try {
+    json = await res.json();
+  } catch {
+    /* sin cuerpo JSON */
+  }
+
+  if (!res.ok) {
+    const e = (json && json.error) || {};
+    if (res.status === 401) sesionExpirada();
+    throw new ApiError(res.status, e.code || `HTTP_${res.status}`, e.message || `Error ${res.status} del servidor.`, e.request_id);
+  }
+  return json || { data: null, meta: {} };
+}
+
+function sesionExpirada() {
+  borrarSesion();
+  navigate('/iniciar-sesion');
+}
+
+/* ---------- Endpoints ---------- */
+
+/** GET /me → rol real del usuario según el backend. */
+export async function obtenerPerfil() {
+  return (await peticion('/me')).data;
+}
+
+/**
+ * La interfaz solo distingue 'docente' y 'ceedi'.
+ * Los roles ceedi y tecnico ven las pantallas de CEEDi (son los que pueden consultar la analítica).
+ */
+export function rolDeInterfaz(rolBackend) {
+  return rolBackend === 'ceedi' || rolBackend === 'tecnico' ? 'ceedi' : 'docente';
+}
+
+/** Consulta el rol al backend, lo guarda para la interfaz y lo devuelve ('docente' | 'ceedi'). */
+export async function sincronizarRol() {
+  const perfil = await obtenerPerfil();
+  const rol = rolDeInterfaz(perfil && perfil.role);
+  guardarRol(rol);
+  return rol;
+}
+
+/** GET /agents → catálogo público de asistentes (sin instrucciones internas). */
+export async function listarAsistentes() {
+  return (await peticion('/agents')).data;
+}
+
+/**
+ * POST /agents/:id/run → ejecuta un asistente.
+ * ids válidos: diseno_curricular, diseno_microcurricular, actividades_aprendizaje,
+ * instrumentos_evaluacion, aurea, guion_tecnico.
+ * Devuelve { agent, output, responseId, model, durationMs }.
+ */
+export async function ejecutarAsistente(agentId, mensaje) {
+  return (await peticion(`/agents/${encodeURIComponent(agentId)}/run`, { metodo: 'POST', cuerpo: { message: mensaje } })).data;
+}
+
+/** GET /consent → decisión vigente o null. */
+export async function obtenerConsentimiento() {
+  return (await peticion('/consent')).data;
+}
+
+/** POST /consent → registra aceptación o rechazo de la política. */
+export async function registrarConsentimiento(decision, versionPolitica) {
+  return (await peticion('/consent', { metodo: 'POST', cuerpo: { decision, policy_version: versionPolitica } })).data;
+}
+
+/** POST /events → lote de 1 a 50 eventos de uso (requiere consentimiento vigente). */
+export async function enviarEventos(eventos) {
+  return (await peticion('/events', { metodo: 'POST', cuerpo: { events: eventos } })).data;
+}
+
+/** GET /analytics/indicators → catálogo de indicadores (roles ceedi y tecnico). */
+export async function listarIndicadores() {
+  return (await peticion('/analytics/indicators')).data;
+}
+
+/**
+ * GET /analytics/overview → { data, meta } (roles ceedi y tecnico).
+ * parametros: { from, to, window_days?, faculty_id?, program_id?, academic_period_id? }
+ * Si el grupo es menor al umbral, data es null y meta.status === 'restricted'.
+ */
+export async function obtenerResumenAnalitica(parametros) {
+  return peticion('/analytics/overview', { consulta: parametros });
+}

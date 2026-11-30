@@ -1,0 +1,20 @@
+.pg-asistente-diseno-curricular{margin:0;background:#FBF5EC;font-family:'DM Sans',sans-serif;color:#8A1428}
+.pg-asistente-diseno-curricular a{color:#FF051E}
+.pg-asistente-diseno-curricular a:hover{color:#AC0B32}
+.pg-asistente-diseno-curricular input::placeholder{color:#A1434F}
+.pg-asistente-diseno-curricular .adjuntar{position:relative;flex:none;display:inline-flex}
+.pg-asistente-diseno-curricular .adjuntar > summary{list-style:none}
+.pg-asistente-diseno-curricular .adjuntar > summary::-webkit-details-marker{display:none}
+.pg-asistente-diseno-curricular .adjuntar > summary::marker{content:""}
+.pg-asistente-diseno-curricular .adjuntar > summary:focus-visible{outline:2px solid #FF051E;outline-offset:2px}
+.pg-asistente-diseno-curricular .adjuntar[open] > summary{background:#FFFFFF;color:#FF051E}
+.pg-asistente-diseno-curricular .adjuntar-menu{position:absolute;left:-6px;bottom:calc(100% + 12px);z-index:30;width:250px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px;padding:8px;border-radius:14px;background:#FFFFFF;border:1px solid #F1E4D3;box-shadow:0 14px 34px rgba(138,20,40,0.18)}
+.pg-asistente-diseno-curricular .adjuntar-tit{padding:4px 10px 6px;font-size:13px;font-weight:700;color:#A1434F}
+.pg-asistente-diseno-curricular .adjuntar-op{position:relative;display:flex;align-items:center;gap:12px;min-height:48px;padding:0 10px;border-radius:10px;font-size:15px;font-weight:600;color:#8A1428;cursor:pointer}
+.pg-asistente-diseno-curricular .adjuntar-op:hover,.pg-asistente-diseno-curricular .adjuntar-op:focus-within{background:#FBF5EC}
+.pg-asistente-diseno-curricular .adjuntar-op:focus-within{outline:2px solid #FF051E;outline-offset:-2px}
+.pg-asistente-diseno-curricular .adjuntar-ic{flex:none;width:34px;height:34px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center}
+.pg-asistente-diseno-curricular .adjuntar-in{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip:rect(0 0 0 0);opacity:0}
+@media (min-width: 900px){.pg-asistente-diseno-curricular .progreso{position:sticky;top:0;height:100vh;align-self:flex-start;overflow:hidden}
+.pg-asistente-diseno-curricular .progreso-lista{flex:1 1 auto;min-height:0;overflow-y:auto}
+}
