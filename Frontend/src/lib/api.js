@@ -14,6 +14,13 @@ import { guardarUsuario } from './usuario.js';
 const ENV = import.meta.env ?? {};
 const BASE = String(ENV.VITE_API_URL || '').replace(/\/$/, '');
 const API = `${BASE}/api/v1`;
+const SUPABASE_URL = String(ENV.VITE_SUPABASE_URL || '').replace(/\/$/, '');
+
+/** Devuelve la URL del archivo (pasa por el backend para redirigir al bucket público). */
+export function urlArchivo(path) {
+  if (!path) return '';
+  return `${API}/chat/files/${path}`;
+}
 
 export class ApiError extends Error {
   constructor(status, code, message, requestId) {
@@ -190,4 +197,83 @@ export async function listarIndicadores() {
  */
 export async function obtenerResumenAnalitica(parametros) {
   return peticion('/analytics/overview', { consulta: parametros });
+}
+
+/** GET /chat/conversations → lista de conversaciones del usuario autenticado. */
+export async function listarConversaciones() {
+  return (await peticion('/chat/conversations')).data;
+}
+
+/** POST /chat/conversations → crea o recupera una conversación con otro usuario. */
+export async function crearConversacion(userId) {
+  return (await peticion('/chat/conversations', { metodo: 'POST', cuerpo: { user_id: userId } })).data;
+}
+
+/** GET /chat/conversations/:id/messages → mensajes de una conversación. */
+export async function obtenerMensajes(conversationId) {
+  return (await peticion(`/chat/conversations/${encodeURIComponent(conversationId)}/messages`)).data;
+}
+
+/** POST /chat/conversations/:id/messages → envía un mensaje en una conversación. */
+export async function enviarMensaje(conversationId, texto, filePaths = []) {
+  return (await peticion(`/chat/conversations/${encodeURIComponent(conversationId)}/messages`, {
+    metodo: 'POST',
+    cuerpo: { message_text: texto, file_paths: filePaths },
+  })).data;
+}
+
+/** GET /users/search?q=... → busca usuarios por nombre o email (mín 2 chars). */
+export async function buscarUsuarios(query) {
+  if (!query || query.length < 2) return [];
+  return (await peticion('/users/search', { consulta: { q: query } })).data;
+}
+
+/** POST /chat/upload → sube un archivo al bucket chat-archivos. Devuelve { path, name, size, type }. */
+export async function subirArchivo(file) {
+  const token = await obtenerToken();
+  if (!token) throw new ApiError(401, 'UNAUTHENTICATED', 'Tu sesión venció.');
+
+  const formData = new FormData();
+  formData.append('file', file);
+
+  let res;
+  try {
+    res = await fetch(`${API}/chat/upload`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: formData,
+    });
+  } catch {
+    throw new ApiError(0, 'NETWORK', 'No se pudo conectar con el servidor.');
+  }
+
+  const json = await res.json().catch(() => null);
+  if (!res.ok) {
+    const e = (json && json.error) || {};
+    throw new ApiError(res.status, e.code || `HTTP_${res.status}`, e.message || 'Error al subir archivo.');
+  }
+  return json.data;
+}
+
+/** GET /chat/groups → lista de grupos del usuario. */
+export async function listarGrupos() {
+  return (await peticion('/chat/groups')).data;
+}
+
+/** POST /chat/groups → crea un grupo con nombre e integrantes. */
+export async function crearGrupo(name, memberIds) {
+  return (await peticion('/chat/groups', { metodo: 'POST', cuerpo: { name, member_ids: memberIds } })).data;
+}
+
+/** GET /chat/groups/:id/messages → mensajes de un grupo. */
+export async function obtenerMensajesGrupo(groupId) {
+  return (await peticion(`/chat/groups/${encodeURIComponent(groupId)}/messages`)).data;
+}
+
+/** POST /chat/groups/:id/messages → envía mensaje a un grupo. */
+export async function enviarMensajeGrupo(groupId, texto, filePaths = []) {
+  return (await peticion(`/chat/groups/${encodeURIComponent(groupId)}/messages`, {
+    metodo: 'POST',
+    cuerpo: { message_text: texto, file_paths: filePaths },
+  })).data;
 }

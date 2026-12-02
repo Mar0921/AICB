@@ -70,11 +70,13 @@ language plpgsql security definer set search_path = ''
 as $$
 declare
   v_conv_id uuid;
+  v_tmp uuid;
 begin
   -- Ordenar para que la restricción unique funcione
   if p_user_a_id > p_user_b_id then
+    v_tmp := p_user_a_id;
     p_user_a_id := p_user_b_id;
-    p_user_b_id := (select p_user_a_id); -- swap simple usando subquery no funciona, usar variable temporal
+    p_user_b_id := v_tmp;
   end if;
 
   -- Intentar encontrar conversación existente

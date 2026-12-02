@@ -16,5 +16,5 @@ export async function GET(req: Request) {
     .maybeSingle();
 
   // Solo comodidad para la interfaz; el backend vuelve a validar cada acción.
-  return ok({ role: auth.role, name: auth.name, email: auth.email, registered: !!data });
+  return ok({ id: auth.id, role: auth.role, name: auth.name, email: auth.email, registered: !!data });
 }
